@@ -1,5 +1,13 @@
 # Spring Boot with Micrometer Tracing & OpenTelemetry
 
+[![Maven Build](https://github.com/dboeckli/spring-with-micrometer-tracing/actions/workflows/maven-build.yml/badge.svg)](https://github.com/dboeckli/spring-with-micrometer-tracing/actions/workflows/maven-build.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=dboeckli_spring-with-micrometer-tracing&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=dboeckli_spring-with-micrometer-tracing)
+[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=dboeckli_spring-with-micrometer-tracing&metric=coverage)](https://sonarcloud.io/summary/new_code?id=dboeckli_spring-with-micrometer-tracing)
+[![Maintainability Rating](https://sonarcloud.io/api/project_badges/measure?project=dboeckli_spring-with-micrometer-tracing&metric=sqale_rating)](https://sonarcloud.io/summary/new_code?id=dboeckli_spring-with-micrometer-tracing)
+[![Reliability Rating](https://sonarcloud.io/api/project_badges/measure?project=dboeckli_spring-with-micrometer-tracing&metric=reliability_rating)](https://sonarcloud.io/summary/new_code?id=dboeckli_spring-with-micrometer-tracing)
+[![Security Rating](https://sonarcloud.io/api/project_badges/measure?project=dboeckli_spring-with-micrometer-tracing&metric=security_rating)](https://sonarcloud.io/summary/new_code?id=dboeckli_spring-with-micrometer-tracing)
+
 Demo application based on **Spring Boot 4.1** (Java 25) that exports distributed **traces, metrics, and logs**
 with **Micrometer** and **OpenTelemetry** over **OTLP**. The backends are **Jaeger** and **Zipkin** (traces),
 **Prometheus** (metrics), and the **Elastic Stack** (Elastic APM, Elasticsearch, Kibana) for traces, metrics, and
@@ -133,7 +141,7 @@ repo, starts the agent, and connects the IntelliJ MCP server.
 Allow the kit source (GitHub without cloning):
 
 ```powershell
-sbx settings set kit.allowedSources --% "[\"docker.io/\",\"github.com/dboeckli/\"]"
+sbx settings set kit.allowedSources --% "[\"docker.io/\",\"github.com/dboeckli/\",\"codeberg.org/dboeckli/\"]"
 ```
 
 Start a new sandbox:
@@ -146,3 +154,7 @@ sbx run docker.io/domboeckli/sbx-opencode:latest `
     "C:\development\maven-repo:ro"
 ```
 
+## Credits
+
+Many thanks to **John Thompson** ([@springframeworkguru](https://github.com/springframeworkguru), [springframework.guru](https://springframework.guru))
+for his excellent Spring Framework / Spring Boot courses on Udemy.
