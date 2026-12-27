@@ -35,8 +35,6 @@
     ],
     "maven-wrapper": {
         "managerFilePatterns": [
-            "/(^|/)mvnw$/",
-            "/(^|/)mvnw.cmd$/",
             "/(^|/).mvn/wrapper/maven-wrapper.properties$/"
         ],
         "versioning": "maven"
