@@ -31,7 +31,7 @@
     <repository>
       <id>github</id>
       <name>GitHub dboeckli Apache Maven Packages</name>
-      <url>https://maven.pkg.github.com/${project.organization.name}/${project.artifactId}</url>
+      <url>https://maven.pkg.github.com/dboeckli/spring-with-micrometer-tracing</url>
     </repository>
   </distributionManagement>
 
@@ -197,7 +197,7 @@
                   Configure maven settings of IntelliJ to use your personal settings.xml
                   -->
       <id>github</id>
-      <url>https://maven.pkg.github.com/${project.organization.name}/${project.artifactId}</url>
+      <url>https://maven.pkg.github.com/dboeckli/spring-with-micrometer-tracing</url>
     </repository>
   </repositories>
 
@@ -342,6 +342,10 @@
                   <message>This build requires at least Java ${java.version}, update your JVM, and run the build again</message>
                   <version>${java.version}</version>
                 </requireJavaVersion>
+                <requireMavenVersion>
+                  <message>This build requires at least Maven 3.10, update your Maven/Wrapper, and run the build again</message>
+                  <version>[3.10,)</version>
+                </requireMavenVersion>
               </rules>
             </configuration>
           </execution>
