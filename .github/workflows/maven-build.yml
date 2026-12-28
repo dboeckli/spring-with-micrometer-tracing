@@ -202,13 +202,13 @@ jobs:
             echo "::notice:: ### Build of Master. Version: $BRANCH_MVN_VERSION"
           else
             echo "::notice:: ### Build of Feature Branch ${BRANCH_NAME}. Version: $BRANCH_MVN_VERSION"
-            mvn -B versions:set -e -DnewVersion="$BRANCH_MVN_VERSION"
+            ./mvnw -B versions:set -e -DnewVersion="$BRANCH_MVN_VERSION"
           fi
           if [[ "${GITHUB_EVENT_NAME}" == "pull_request" ]]; then
-            echo "::notice:: ### Pull Request: running mvn verify (no deploy/publish)"
-            mvn -B -e verify -s $GITHUB_WORKSPACE/settings.xml
+            echo "::notice:: ### Pull Request: running ./mvnw verify (no deploy/publish)"
+            ./mvnw -B -e verify -s $GITHUB_WORKSPACE/settings.xml
           else
-            mvn -B -e deploy -s $GITHUB_WORKSPACE/settings.xml
+            ./mvnw -B -e deploy -s $GITHUB_WORKSPACE/settings.xml
           fi
 
       - name: Upload Test Reports
@@ -256,7 +256,7 @@ jobs:
           done
           
           if [[ "${BRANCH_NAME}" == "master" ||  "${BRANCH_NAME}" == "main" ]]; then
-            mvn -B org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
+            ./mvnw -B org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
                   -s $GITHUB_WORKSPACE/settings.xml \
                   -Dsonar.token=${SONAR_TOKEN} \
                   -Dsonar.host.url=https://sonarcloud.io \
@@ -265,8 +265,8 @@ jobs:
                   -Dsonar.projectKey="${ORGANIZATION}_${ARTIFACT_ID}" \
                   -Dsonar.branch.name=master
           else
-            mvn -B versions:set -e -DnewVersion="$BRANCH_MVN_VERSION"
-            mvn -B org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
+            ./mvnw -B versions:set -e -DnewVersion="$BRANCH_MVN_VERSION"
+            ./mvnw -B org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
                   -s $GITHUB_WORKSPACE/settings.xml \
                   -Dsonar.token=${SONAR_TOKEN} \
                   -Dsonar.host.url=https://sonarcloud.io \

@@ -53,7 +53,7 @@ jobs:
 
       - name: Check version
         run: |
-          MAVEN_VERSION=$( mvn help:evaluate -Dexpression=project.version -q -DforceStdout )
+          MAVEN_VERSION=$( ./mvnw help:evaluate -Dexpression=project.version -q -DforceStdout )
           if [[ "$MAVEN_VERSION" == *SNAPSHOT ]];
           then
             echo "Maven version ends with SNAPSHOT"
@@ -146,4 +146,4 @@ jobs:
             exit 1
           fi
           done
-          mvn -B release:prepare release:perform -s $GITHUB_WORKSPACE/settings.xml
+          ./mvnw -B release:prepare release:perform -s $GITHUB_WORKSPACE/settings.xml
