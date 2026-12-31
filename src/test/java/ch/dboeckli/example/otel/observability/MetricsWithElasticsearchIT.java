@@ -3,26 +3,24 @@ package ch.dboeckli.example.otel.observability;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.micrometer.metrics.test.autoconfigure.AutoConfigureMetrics;
 import org.springframework.boot.micrometer.tracing.test.autoconfigure.AutoConfigureTracing;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.resttestclient.TestRestTemplate;
-import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.http.*;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.web.client.RestClient;
 
 import java.time.Duration;
-import java.util.List;
 
 import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = { "spring.docker.compose.skip.in-tests=false", "management.otlp.metrics.export.step=5s" })
-@AutoConfigureTestRestTemplate
 @ActiveProfiles("local")
 @Slf4j
 @AutoConfigureMetrics
@@ -32,16 +30,23 @@ class MetricsWithElasticsearchIT {
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
     @Autowired
-    TestRestTemplate restTemplate;
+    RestClient.Builder restClientBuilder;
+
+    RestClient restClient;
 
     @LocalServerPort
     int port;
+
+    @BeforeEach
+    void setUp() {
+        restClient = restClientBuilder.build();
+    }
 
     @Test
     void elasticsearch_has_metrics_after_hello_call() {
         // 1) Aktion auslösen, die Metriken erzeugt
         String helloUrl = "http://localhost:" + port + "/hello";
-        ResponseEntity<String> helloResponse = restTemplate.getForEntity(helloUrl, String.class);
+        ResponseEntity<String> helloResponse = restClient.get().uri(helloUrl).retrieve().toEntity(String.class);
         log.info("Hello response: status={}, body={}", helloResponse.getStatusCode(), helloResponse.getBody());
         assertEquals(HttpStatus.OK, helloResponse.getStatusCode());
 
@@ -65,22 +70,23 @@ class MetricsWithElasticsearchIT {
                 }
                 """;
 
-        HttpHeaders headers = new HttpHeaders();
-        headers.setAccept(List.of(MediaType.APPLICATION_JSON));
-        headers.setContentType(MediaType.APPLICATION_JSON);
-        HttpEntity<String> request = new HttpEntity<>(queryJson, headers);
-
         ResponseEntity<String> resp = await().atMost(Duration.ofSeconds(120))
             .pollDelay(Duration.ofSeconds(5))
             .pollInterval(Duration.ofSeconds(5))
             .conditionEvaluationListener(
                     c -> log.info("Polling Elasticsearch metrics ({}ms): {}", c.getRemainingTimeInMS(), esSearchUrl))
-            .until(() -> restTemplate.exchange(esSearchUrl, HttpMethod.GET, request, String.class), r -> {
-                log.info("Elasticsearch metrics poll response: status={}, body={}", r.getStatusCode(),
-                        pretty(r.getBody()));
+            .until(() -> restClient.method(HttpMethod.GET)
+                .uri(esSearchUrl)
+                .accept(MediaType.APPLICATION_JSON)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(queryJson)
+                .retrieve()
+                .toEntity(String.class), r -> {
+                    log.info("Elasticsearch metrics poll response: status={}, body={}", r.getStatusCode(),
+                            pretty(r.getBody()));
 
-                return r.getStatusCode().is2xxSuccessful() && r.getBody() != null && containsMetrics(r.getBody());
-            });
+                    return r.getStatusCode().is2xxSuccessful() && r.getBody() != null && containsMetrics(r.getBody());
+                });
 
         log.info("Elasticsearch metrics final response: {}", pretty(resp.getBody()));
     }
